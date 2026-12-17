@@ -41,7 +41,9 @@ from cramless.data import Phonebook  # noqa: E402
 from cramless.model import GPT, GPTConfig  # noqa: E402
 
 MODELS_DIR = HERE / "models"
-RESULTS_DIR = next((p for p in (HERE / "results", HERE.parent / "results" / "main") if p.exists()), HERE / "results")
+# results/<grid>/ holds figures from scripts/analyze.py. On a Space, build_space.sh
+# copies them to demo-local results/; in the repository they are one level up.
+RESULTS_ROOT = next((p for p in (HERE / "results", HERE.parent / "results") if (p / "main").exists()), HERE / "results")
 
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
 COLOR = {"C1": "#257de0", "C2": "#f47230", "C3": "#00b894", "C4": "#f2a600", "C5": "#ee7fac"}
@@ -221,12 +223,65 @@ def pick_fact(cell, bucket, name_text, seed_value):
 
 # ---------------------------------------------------------------- Tab 3 ----
 
-def results_files():
-    if not RESULTS_DIR.exists():
-        return [], "No results found yet. Run the grid and scripts/analyze.py."
-    figs = sorted(RESULTS_DIR.glob("fig_*.png"))
-    md = (RESULTS_DIR / "summary.md").read_text() if (RESULTS_DIR / "summary.md").exists() else ""
-    return [(str(f), f.stem.replace("fig_", "").replace("_", " ")) for f in figs], md
+# Key figures, in the order the report presents them: (grid, file, heading, caption).
+KEY_FIGURES = [
+    ("main", "fig_acc_vs_ratio_beta1.png", "Accurate facts by capacity ratio (β = 1)",
+     "Accurate facts as a share of the 2 bits/parameter limit. LossHF leads at 1× and 2× capacity; "
+     "soft LossHF leads at 4×. The 2× and 4× points used 6,000 steps and are undertrained; "
+     "the next figure shows full training."),
+    ("followup_r2", "fig_flops_beta1_r2.png", "Full training at 2× capacity: accuracy against compute",
+     "With 12,000 steps, LossHF ends with 2.1× as many accurate facts as standard training, "
+     "but uses 13× the FLOPs. At standard training's compute budget, LossHF has memorized only about 1,700 facts."),
+    ("main", "fig_exposure_beta1_r2.png", "Which facts each condition learns (β = 1, 2× capacity)",
+     "Share of facts answered correctly, grouped by how often each fact appeared in training. "
+     "LossHF learns more mid-frequency facts and gives up some frequent ones."),
+    ("pilot_alpha", "fig_alpha.png", "Choosing the selection ratio α",
+     "Pilot at β = 1 and 2× capacity. LossHF peaks at α = 0.9 and soft LossHF at α = 0.8; "
+     "every later run used these values."),
+    ("main", "fig_variants_beta1.png", "Variant sweeps (β = 1)",
+     "Token-level focal loss does worse than fact-level focal loss, inverse frequency with λ = 0.5 still collapses, "
+     "and a floor weight makes soft LossHF behave like standard training."),
+    ("main", "fig_weight_curves.png", "How each condition weights a fact",
+     "Weight as a function of a fact's loss, for a fixed threshold τ. This plot is conceptual, not experiment data."),
+]
+
+BETA_HALF_FIGURES = [
+    ("main", "fig_acc_vs_ratio_beta0.5.png", "Accurate facts by capacity ratio (β = 0.5)",
+     "With a milder power law, no condition reliably beats standard training, and LossHF does worse in every cell."),
+    ("main", "fig_variants_beta0.5.png", "Variant sweeps (β = 0.5)", ""),
+]
+
+# Per-cell figures: label -> (grid, beta, ratio).
+CELLS = {
+    "β = 1, 1× capacity, 6,000 steps": ("main", "1", "1"),
+    "β = 1, 2× capacity, 6,000 steps": ("main", "1", "2"),
+    "β = 1, 4× capacity, 6,000 steps": ("main", "1", "4"),
+    "β = 1, 2× capacity, 12,000 steps (full training)": ("followup_r2", "1", "2"),
+    "β = 1, 4× capacity, 24,000 steps (full training)": ("followup_r4", "1", "4"),
+    "β = 0.5, 1× capacity, 6,000 steps": ("main", "0.5", "1"),
+    "β = 0.5, 2× capacity, 6,000 steps": ("main", "0.5", "2"),
+    "β = 0.5, 4× capacity, 6,000 steps": ("main", "0.5", "4"),
+}
+
+
+def fig_path(grid, name):
+    p = RESULTS_ROOT / grid / name
+    return str(p) if p.exists() else None
+
+
+def cell_figures(label):
+    grid, beta, ratio = CELLS[label]
+    return (fig_path(grid, f"fig_exposure_beta{beta}_r{ratio}.png"),
+            fig_path(grid, f"fig_flops_beta{beta}_r{ratio}.png"))
+
+
+def show_figures(figures):
+    for grid, name, heading, caption in figures:
+        path = fig_path(grid, name)
+        if path is None:
+            continue
+        gr.Markdown(f"### {heading}" + (f"\n\n{caption}" if caption else ""))
+        gr.Image(value=path, show_label=False, interactive=False, container=False, alt_text=caption or heading)
 
 
 # ---------------------------------------------------------------- UI -------
@@ -273,9 +328,26 @@ with gr.Blocks(title="Cram less, or weigh less?") as demo:
         go.click(pick_fact, [cell, bucket, name_box, seed_box], [header, table])
 
     with gr.Tab("3. Results"):
-        files, md = results_files()
-        gr.Gallery(value=files, columns=2, height="auto", label="Figures")
-        gr.Markdown(md or "No summary table yet.")
+        if not (RESULTS_ROOT / "main").exists():
+            gr.Markdown("No results found yet. Run the grid and scripts/analyze.py.")
+        else:
+            gr.Markdown("Key figures from the experiments, in the order the report discusses them. "
+                        "Values are means over seeds 0 and 1.")
+            show_figures(KEY_FIGURES)
+            gr.Markdown("## Look at one experiment cell\n\nPick a cell to see which facts each condition learns "
+                        "and how accuracy grows with compute.")
+            labels = list(CELLS)
+            cell_pick = gr.Dropdown(labels, value=labels[3], label="Experiment cell")
+            first = cell_figures(labels[3])
+            exposure_img = gr.Image(value=first[0], label="Accuracy by how often a fact appears", interactive=False)
+            flops_img = gr.Image(value=first[1], label="Accurate facts against total FLOPs", interactive=False)
+            cell_pick.change(cell_figures, cell_pick, [exposure_img, flops_img])
+            with gr.Accordion("Results at β = 0.5", open=False):
+                show_figures(BETA_HALF_FIGURES)
+            summary = RESULTS_ROOT / "main" / "summary.md"
+            if summary.exists():
+                with gr.Accordion("Summary table for the main grid", open=False):
+                    gr.Markdown(summary.read_text())
 
 if __name__ == "__main__":
     demo.launch()

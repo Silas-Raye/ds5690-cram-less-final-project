@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Assembles a Hugging Face Space (Gradio) in build/space/ from the demo,
-# the cramless package, exported models, and the main results.
+# the cramless package, exported models, and the result figures.
 #
 # Usage:
 #   bash scripts/build_space.sh
@@ -26,12 +26,15 @@ else
   echo "Warning: demo/models/ is missing. Run scripts/export_demo.py so the 'Ask the models' tab has models." >&2
 fi
 
-if compgen -G "${root}/results/main/fig_*.png" > /dev/null; then
-  cp "${root}"/results/main/fig_*.png "${out}/results/"
-  cp "${root}/results/main/summary.md" "${out}/results/" 2>/dev/null || true
-else
-  echo "Warning: results/main/ has no figures. Run scripts/analyze.py runs/main first." >&2
-fi
+for grid in main followup_r2 followup_r4 pilot_alpha; do
+  if compgen -G "${root}/results/${grid}/fig_*.png" > /dev/null; then
+    mkdir -p "${out}/results/${grid}"
+    cp "${root}"/results/${grid}/fig_*.png "${out}/results/${grid}/"
+    cp "${root}/results/${grid}/summary.md" "${out}/results/${grid}/" 2>/dev/null || true
+  else
+    echo "Warning: results/${grid}/ has no figures. Run scripts/analyze.py runs/${grid} first." >&2
+  fi
+done
 
 gradio_version="$(python -c 'import gradio; print(gradio.__version__)' 2>/dev/null || echo "5.0.0")"
 
