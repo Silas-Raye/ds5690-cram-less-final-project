@@ -1,0 +1,625 @@
+{
+  "environment": {
+    "python": "3.14.4",
+    "torch": "2.15.0+cu132",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 3080 Ti",
+    "cuda": "13.2",
+    "gpu_mem_gib": 11.6,
+    "nvidia_smi": "NVIDIA GeForce RTX 3080 Ti, 595.112.07, 12288 MiB"
+  },
+  "phase_a": [
+    {
+      "size": "xs",
+      "batch": 1024,
+      "method": "standard",
+      "compile": false,
+      "n_params": 403456,
+      "warmup_s": 0.311649688999978,
+      "ms_per_step": 4.669679400001314,
+      "samples_per_s": 219287.00287212688,
+      "peak_mem_mib": 223.6982421875
+    },
+    {
+      "size": "xs",
+      "batch": 4096,
+      "method": "standard",
+      "compile": false,
+      "n_params": 403456,
+      "warmup_s": 0.07740293800003428,
+      "ms_per_step": 15.349085520001609,
+      "samples_per_s": 266856.28890805546,
+      "peak_mem_mib": 820.3115234375
+    },
+    {
+      "size": "xs",
+      "batch": 16384,
+      "method": "standard",
+      "compile": false,
+      "n_params": 403456,
+      "warmup_s": 0.2917052659999513,
+      "ms_per_step": 58.363187360000666,
+      "samples_per_s": 280724.9011082765,
+      "peak_mem_mib": 3202.7646484375
+    },
+    {
+      "size": "xs",
+      "batch": 4096,
+      "method": "losshf",
+      "compile": false,
+      "n_params": 403456,
+      "warmup_s": 0.26260350499995866,
+      "ms_per_step": 29.008475639998323,
+      "samples_per_s": 141200.1116788168,
+      "peak_mem_mib": 820.34130859375,
+      "candidates_per_step": 13107.2
+    },
+    {
+      "size": "xs",
+      "batch": 4096,
+      "method": "standard",
+      "compile": true,
+      "n_params": 403456,
+      "warmup_s": 5.536868367000011,
+      "ms_per_step": 13.001334839998435,
+      "samples_per_s": 315044.57430007186,
+      "peak_mem_mib": 888.873046875
+    },
+    {
+      "size": "s",
+      "batch": 1024,
+      "method": "standard",
+      "compile": false,
+      "n_params": 797696,
+      "warmup_s": 0.04517963700004657,
+      "ms_per_step": 8.57059147999962,
+      "samples_per_s": 119478.33500052032,
+      "peak_mem_mib": 384.0322265625
+    },
+    {
+      "size": "s",
+      "batch": 4096,
+      "method": "standard",
+      "compile": false,
+      "n_params": 797696,
+      "warmup_s": 0.14815230199997131,
+      "ms_per_step": 29.609401120001166,
+      "samples_per_s": 138334.44261164573,
+      "peak_mem_mib": 1446.7080078125
+    },
+    {
+      "size": "s",
+      "batch": 16384,
+      "method": "standard",
+      "compile": false,
+      "n_params": 797696,
+      "warmup_s": 0.5672150940000051,
+      "ms_per_step": 113.25649555999917,
+      "samples_per_s": 144662.78440798438,
+      "peak_mem_mib": 5673.7861328125
+    },
+    {
+      "size": "s",
+      "batch": 4096,
+      "method": "losshf",
+      "compile": false,
+      "n_params": 797696,
+      "warmup_s": 0.331594731999985,
+      "ms_per_step": 55.637486359999,
+      "samples_per_s": 73619.42941665406,
+      "peak_mem_mib": 1446.73779296875,
+      "candidates_per_step": 13107.2
+    },
+    {
+      "size": "s",
+      "batch": 4096,
+      "method": "standard",
+      "compile": true,
+      "n_params": 797696,
+      "warmup_s": 4.47336178300003,
+      "ms_per_step": 25.493088560001524,
+      "samples_per_s": 160670.9987438162,
+      "peak_mem_mib": 1514.20703125
+    },
+    {
+      "size": "m",
+      "batch": 1024,
+      "method": "standard",
+      "compile": false,
+      "n_params": 3168256,
+      "warmup_s": 0.09015355700000782,
+      "ms_per_step": 17.850475280001774,
+      "samples_per_s": 57365.419348089104,
+      "peak_mem_mib": 773.337890625
+    },
+    {
+      "size": "m",
+      "batch": 4096,
+      "method": "standard",
+      "compile": false,
+      "n_params": 3168256,
+      "warmup_s": 0.3243405439999947,
+      "ms_per_step": 64.72528851999868,
+      "samples_per_s": 63282.8388047189,
+      "peak_mem_mib": 2877.576171875
+    },
+    {
+      "size": "m",
+      "batch": 16384,
+      "method": "standard",
+      "compile": false,
+      "n_params": 3168256,
+      "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 GiB. GPU 0 has a total capacity of 11.63 GiB of which 1.53 GiB is free. Process 6813 has 44.66 MiB memory in use. Including non-PyTorch memory, this process "
+    },
+    {
+      "size": "m",
+      "batch": 4096,
+      "method": "losshf",
+      "compile": false,
+      "n_params": 3168256,
+      "warmup_s": 0.7081416019999551,
+      "ms_per_step": 118.99789440000177,
+      "samples_per_s": 34420.77711250611,
+      "peak_mem_mib": 2877.607421875,
+      "candidates_per_step": 13107.2
+    },
+    {
+      "size": "m",
+      "batch": 4096,
+      "method": "standard",
+      "compile": true,
+      "n_params": 3168256,
+      "warmup_s": 5.4547853239999995,
+      "ms_per_step": 57.27018211999848,
+      "samples_per_s": 71520.63863561027,
+      "peak_mem_mib": 3014.73046875
+    },
+    {
+      "size": "l",
+      "batch": 1024,
+      "method": "standard",
+      "compile": false,
+      "n_params": 10653696,
+      "warmup_s": 0.19457455799999934,
+      "ms_per_step": 38.435107479999715,
+      "samples_per_s": 26642.30874163299,
+      "peak_mem_mib": 1696.4853515625
+    },
+    {
+      "size": "l",
+      "batch": 4096,
+      "method": "standard",
+      "compile": false,
+      "n_params": 10653696,
+      "warmup_s": 0.718807580000032,
+      "ms_per_step": 143.58460924000156,
+      "samples_per_s": 28526.73431839439,
+      "peak_mem_mib": 6223.5205078125
+    },
+    {
+      "size": "l",
+      "batch": 16384,
+      "method": "standard",
+      "compile": false,
+      "n_params": 10653696,
+      "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 204.00 MiB. GPU 0 has a total capacity of 11.63 GiB of which 219.94 MiB is free. Process 6813 has 44.66 MiB memory in use. Including non-PyTorch memory, this proc"
+    },
+    {
+      "size": "l",
+      "batch": 4096,
+      "method": "losshf",
+      "compile": false,
+      "n_params": 10653696,
+      "warmup_s": 1.6494870169999558,
+      "ms_per_step": 307.1770667999999,
+      "samples_per_s": 13334.328772228519,
+      "peak_mem_mib": 6223.52880859375,
+      "candidates_per_step": 14609.066666666668
+    },
+    {
+      "size": "l",
+      "batch": 4096,
+      "method": "standard",
+      "compile": true,
+      "n_params": 10653696,
+      "warmup_s": 8.190110161999996,
+      "ms_per_step": 128.04972716000066,
+      "samples_per_s": 31987.573037793103,
+      "peak_mem_mib": 6446.455078125
+    }
+  ],
+  "phase_b": [
+    {
+      "name": "uniform_lr0.0003",
+      "method": "standard",
+      "n_facts": 24013,
+      "beta": 0.0,
+      "lr": 0.0003,
+      "steps": 3000,
+      "wall_s": 89.913641461,
+      "acc_count": 396.211181640625,
+      "exact_match_count": 2148,
+      "bits_per_param": 0.37275477156064385,
+      "capacity_facts_2bit": 48026.08468423503,
+      "flops_total": 999813021696000.0,
+      "curve": [
+        [
+          500,
+          0.0,
+          0.006
+        ],
+        [
+          1000,
+          0.0,
+          0.077
+        ],
+        [
+          1500,
+          2.9,
+          0.189
+        ],
+        [
+          2000,
+          58.7,
+          0.28
+        ],
+        [
+          2500,
+          200.6,
+          0.337
+        ],
+        [
+          3000,
+          396.2,
+          0.373
+        ]
+      ]
+    },
+    {
+      "name": "uniform_lr0.001",
+      "method": "standard",
+      "n_facts": 24013,
+      "beta": 0.0,
+      "lr": 0.001,
+      "steps": 3000,
+      "wall_s": 90.451670412,
+      "acc_count": 2912.911865234375,
+      "exact_match_count": 5851,
+      "bits_per_param": 0.7547044545300515,
+      "capacity_facts_2bit": 48026.08468423503,
+      "flops_total": 999813021696000.0,
+      "curve": [
+        [
+          500,
+          0.0,
+          0.01
+        ],
+        [
+          1000,
+          0.1,
+          0.183
+        ],
+        [
+          1500,
+          66.4,
+          0.412
+        ],
+        [
+          2000,
+          570.2,
+          0.579
+        ],
+        [
+          2500,
+          1756.1,
+          0.692
+        ],
+        [
+          3000,
+          2912.9,
+          0.755
+        ]
+      ]
+    },
+    {
+      "name": "uniform_lr0.003",
+      "method": "standard",
+      "n_facts": 24013,
+      "beta": 0.0,
+      "lr": 0.003,
+      "steps": 3000,
+      "wall_s": 90.48463467599993,
+      "acc_count": 7291.9755859375,
+      "exact_match_count": 10404,
+      "bits_per_param": 0.7651388119426216,
+      "capacity_facts_2bit": 48026.08468423503,
+      "flops_total": 999813021696000.0,
+      "curve": [
+        [
+          500,
+          0.0,
+          0.001
+        ],
+        [
+          1000,
+          0.0,
+          0.048
+        ],
+        [
+          1500,
+          233.8,
+          0.349
+        ],
+        [
+          2000,
+          1969.0,
+          0.569
+        ],
+        [
+          2500,
+          4937.8,
+          0.697
+        ],
+        [
+          3000,
+          7292.0,
+          0.765
+        ]
+      ]
+    },
+    {
+      "name": "zipf1_over_standard",
+      "method": "standard",
+      "n_facts": 96052,
+      "beta": 1.0,
+      "lr": 0.001,
+      "steps": 3000,
+      "wall_s": 91.52192165499991,
+      "acc_count": 2853.0439453125,
+      "exact_match_count": 3862,
+      "bits_per_param": 0.21892520330997547,
+      "capacity_facts_2bit": 48026.08468423503,
+      "flops_total": 999813021696000.0,
+      "curve": [
+        [
+          500,
+          68.5,
+          0.0
+        ],
+        [
+          1000,
+          378.0,
+          0.0
+        ],
+        [
+          1500,
+          961.9,
+          0.0
+        ],
+        [
+          2000,
+          1670.0,
+          0.061
+        ],
+        [
+          2500,
+          2371.6,
+          0.151
+        ],
+        [
+          3000,
+          2853.0,
+          0.219
+        ]
+      ]
+    },
+    {
+      "name": "zipf1_over_losshf",
+      "method": "losshf",
+      "n_facts": 96052,
+      "beta": 1.0,
+      "lr": 0.001,
+      "steps": 3000,
+      "wall_s": 1524.110462054,
+      "acc_count": 1176.196533203125,
+      "exact_match_count": 1226,
+      "bits_per_param": 0.0,
+      "capacity_facts_2bit": 48026.08468423503,
+      "flops_total": 1.9056325103190016e+16,
+      "curve": [
+        [
+          500,
+          205.4,
+          0.0
+        ],
+        [
+          1000,
+          959.6,
+          0.0
+        ],
+        [
+          1500,
+          1051.4,
+          0.0
+        ],
+        [
+          2000,
+          1101.7,
+          0.0
+        ],
+        [
+          2500,
+          1165.1,
+          0.0
+        ],
+        [
+          3000,
+          1176.2,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "zipf1_over_soft_losshf",
+      "method": "soft_losshf",
+      "n_facts": 96052,
+      "beta": 1.0,
+      "lr": 0.001,
+      "steps": 3000,
+      "wall_s": 93.40779035599962,
+      "acc_count": 317.0473937988281,
+      "exact_match_count": 320,
+      "bits_per_param": 0.0,
+      "capacity_facts_2bit": 48026.08468423503,
+      "flops_total": 999813021696000.0,
+      "curve": [
+        [
+          500,
+          168.3,
+          0.0
+        ],
+        [
+          1000,
+          234.2,
+          0.0
+        ],
+        [
+          1500,
+          257.4,
+          0.0
+        ],
+        [
+          2000,
+          284.3,
+          0.0
+        ],
+        [
+          2500,
+          309.1,
+          0.0
+        ],
+        [
+          3000,
+          317.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "zipf1_over_focal",
+      "method": "focal",
+      "n_facts": 96052,
+      "beta": 1.0,
+      "lr": 0.001,
+      "steps": 3000,
+      "wall_s": 93.24375299299982,
+      "acc_count": 2418.2451171875,
+      "exact_match_count": 4587,
+      "bits_per_param": 0.2777341436402327,
+      "capacity_facts_2bit": 48026.08468423503,
+      "flops_total": 999813021696000.0,
+      "curve": [
+        [
+          500,
+          66.7,
+          0.0
+        ],
+        [
+          1000,
+          350.8,
+          0.0
+        ],
+        [
+          1500,
+          876.1,
+          0.027
+        ],
+        [
+          2000,
+          1428.2,
+          0.128
+        ],
+        [
+          2500,
+          2129.0,
+          0.206
+        ],
+        [
+          3000,
+          2418.2,
+          0.278
+        ]
+      ]
+    },
+    {
+      "name": "zipf1_over_invfreq",
+      "method": "invfreq",
+      "n_facts": 96052,
+      "beta": 1.0,
+      "lr": 0.001,
+      "steps": 3000,
+      "wall_s": 93.23566274599989,
+      "acc_count": 9.64467108133249e-06,
+      "exact_match_count": 0,
+      "bits_per_param": 0.00032387892276111285,
+      "capacity_facts_2bit": 48026.08468423503,
+      "flops_total": 999813021696000.0,
+      "curve": [
+        [
+          500,
+          0.0,
+          0.0
+        ],
+        [
+          1000,
+          0.0,
+          0.0
+        ],
+        [
+          1500,
+          0.0,
+          0.0
+        ],
+        [
+          2000,
+          0.0,
+          0.0
+        ],
+        [
+          2500,
+          0.0,
+          0.0
+        ],
+        [
+          3000,
+          0.0,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "phase_c": [
+    {
+      "processes": 1,
+      "wall_s_including_startup": 21.11120585899971,
+      "train_wall_s_slowest": 18.841466071000013,
+      "aggregate_steps_per_s": 31.84465570455234,
+      "speedup_vs_1": 1.0
+    },
+    {
+      "processes": 2,
+      "wall_s_including_startup": 43.117859270999816,
+      "train_wall_s_slowest": 40.63513192600021,
+      "aggregate_steps_per_s": 29.53109644593488,
+      "speedup_vs_1": 0.9273485862091854
+    },
+    {
+      "processes": 4,
+      "wall_s_including_startup": 83.62289886600001,
+      "train_wall_s_slowest": 80.70190928600005,
+      "aggregate_steps_per_s": 29.73907335320437,
+      "speedup_vs_1": 0.9338795692789679
+    }
+  ],
+  "total_minutes": 39.63590043040001
+}

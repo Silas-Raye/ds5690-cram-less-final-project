@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Experiment outputs that are too large for git
+checkpoints/
+/runs/
+wandb/
+*.pt
+*.safetensors
+data/generated/
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Local CPU smoke-test output
+results/profile_smoke/
+.pytest_cache/
+*.egg-info/
+build/

@@ -1,0 +1,74 @@
+{
+  "name": "pilot_alpha",
+  "description": "Pick the selection ratio alpha for C2 (LossHF) and C5 (soft LossHF) before the main grid. The paper tunes alpha by grid search and used alpha = 0.927 for beta = 1 (Figure 3). Alpha values changed on 2026-12-16 from {0.3, 0.5, 0.7, 0.9} to {0.8, 0.9, 0.95}: profiling showed LossHF stalls at alpha = 0.5 for beta = 1, because the head facts fill more than half of each batch once learned.",
+  "base": {
+    "size": "s",
+    "n_digits": 10,
+    "steps": 10000,
+    "batch_size": 4096,
+    "lr": 0.001,
+    "eval_every": 1000,
+    "save_model": false
+  },
+  "axes": {
+    "beta": [
+      1.0
+    ],
+    "capacity_ratio": [
+      2
+    ],
+    "seed": [
+      0
+    ]
+  },
+  "conditions": [
+    {
+      "key": "C1",
+      "label": "C1 standard",
+      "primary": true,
+      "method": "standard"
+    },
+    {
+      "key": "C2a80",
+      "label": "C2 LossHF a=0.8",
+      "primary": false,
+      "method": "losshf",
+      "alpha": 0.8
+    },
+    {
+      "key": "C2a90",
+      "label": "C2 LossHF a=0.9",
+      "primary": false,
+      "method": "losshf",
+      "alpha": 0.9
+    },
+    {
+      "key": "C2a95",
+      "label": "C2 LossHF a=0.95",
+      "primary": false,
+      "method": "losshf",
+      "alpha": 0.95
+    },
+    {
+      "key": "C5a80",
+      "label": "C5 soft LossHF a=0.8",
+      "primary": false,
+      "method": "soft_losshf",
+      "alpha": 0.8
+    },
+    {
+      "key": "C5a90",
+      "label": "C5 soft LossHF a=0.9",
+      "primary": false,
+      "method": "soft_losshf",
+      "alpha": 0.9
+    },
+    {
+      "key": "C5a95",
+      "label": "C5 soft LossHF a=0.95",
+      "primary": false,
+      "method": "soft_losshf",
+      "alpha": 0.95
+    }
+  ]
+}

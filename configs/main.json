@@ -1,0 +1,17 @@
+{
+  "name": "main",
+  "description": "Main comparison. Set alpha for C2 and C5 from the pilot_alpha results before running.",
+  "base": {"size": "s", "n_digits": 10, "steps": 10000, "batch_size": 4096, "lr": 0.001, "eval_every": 1000, "save_model": true},
+  "axes": {"beta": [0.5, 1.0], "capacity_ratio": [1, 2, 4], "seed": [0, 1]},
+  "conditions": [
+    {"key": "C1", "label": "C1 standard", "primary": true, "method": "standard"},
+    {"key": "C2", "label": "C2 LossHF (paper)", "primary": true, "method": "losshf", "alpha": 0.5},
+    {"key": "C3", "label": "C3 focal", "primary": true, "method": "focal", "gamma": 2.0},
+    {"key": "C4", "label": "C4 inverse frequency", "primary": true, "method": "invfreq", "lam": 1.0},
+    {"key": "C5", "label": "C5 soft LossHF", "primary": true, "method": "soft_losshf", "alpha": 0.5, "w_min": 0.0},
+    {"key": "C3tok", "label": "C3 focal, token level", "primary": false, "method": "focal_token", "gamma": 2.0},
+    {"key": "C4half", "label": "C4 inverse frequency, lam 0.5", "primary": false, "method": "invfreq", "lam": 0.5},
+    {"key": "C5f10", "label": "C5 soft LossHF, floor 0.1", "primary": false, "method": "soft_losshf", "alpha": 0.5, "w_min": 0.1},
+    {"key": "C5f30", "label": "C5 soft LossHF, floor 0.3", "primary": false, "method": "soft_losshf", "alpha": 0.5, "w_min": 0.3}
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "step": 3000,
+  "wall_s": 90.451670412,
+  "lr": 0.00010000025955564634,
+  "train_loss": 0.6332626819610596,
+  "ess_frac": 1.0,
+  "samples_trained": 12288000,
+  "candidates": 12288000,
+  "flops_train": 999813021696000.0,
+  "flops_select": 0.0,
+  "flops_total": 999813021696000.0,
+  "acc_count": 2912.911865234375,
+  "exact_match_count": 5851,
+  "acc_frac": 0.12130562216043472,
+  "weighted_acc": 0.12130562961101532,
+  "mem_bits_lb": 602024.724560804,
+  "bits_per_param": 0.7547044545300515,
+  "capacity_limit_facts_2bit": 48026.08468423503,
+  "acc_by_rank_decile": [
+    0.120940662920475,
+    0.12190420180559158,
+    0.12394307553768158,
+    0.11784563958644867,
+    0.11910245567560196,
+    0.12804271280765533,
+    0.11441916972398758,
+    0.12814907729625702,
+    0.11719541996717453,
+    0.12151263654232025
+  ],
+  "acc_by_exposure": [
+    {
+      "exposures": [
+        0,
+        1
+      ],
+      "n_facts": 0,
+      "acc": null
+    },
+    {
+      "exposures": [
+        1,
+        10
+      ],
+      "n_facts": 0,
+      "acc": null
+    },
+    {
+      "exposures": [
+        10,
+        100
+      ],
+      "n_facts": 0,
+      "acc": null
+    },
+    {
+      "exposures": [
+        100,
+        1000
+      ],
+      "n_facts": 24013,
+      "acc": 0.12130562216043472
+    },
+    {
+      "exposures": [
+        1000,
+        null
+      ],
+      "n_facts": 0,
+      "acc": null
+    }
+  ],
+  "n_params": 797696,
+  "capacity_facts_2bit": 48026.08468423503,
+  "steps_per_s": 33.16688333488198,
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 3080 Ti",
+  "torch": "2.15.0+cu132",
+  "config": {
+    "method": "standard",
+    "size": "s",
+    "n_facts": 24013,
+    "n_digits": 10,
+    "beta": 0.0,
+    "seed": 0,
+    "steps": 3000,
+    "batch_size": 4096,
+    "lr": 0.001,
+    "weight_decay": 0.1,
+    "warmup_frac": 0.025,
+    "min_lr_frac": 0.1,
+    "grad_clip": 1.0,
+    "alpha": 0.5,
+    "gamma": 2.0,
+    "lam": 1.0,
+    "w_min": 0.0,
+    "t_rel": 0.1,
+    "soft_flatten": true,
+    "eval_every": 500,
+    "compile": false,
+    "bf16": true,
+    "device": "cuda",
+    "out_dir": "/home/silas/Documents/Gen AI Final Project/ds5690-cram-less-final-project/results/profile/runs/uniform_lr0.001",
+    "save_model": false,
+    "quiet": false
+  }
+}

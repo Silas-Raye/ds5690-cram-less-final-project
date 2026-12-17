@@ -1,0 +1,107 @@
+{
+  "step": 3000,
+  "wall_s": 93.40779035599962,
+  "lr": 0.00010000025955564634,
+  "train_loss": 0.02923424792679725,
+  "ess_frac": 0.19748078945674466,
+  "samples_trained": 12288000,
+  "candidates": 12288000,
+  "flops_train": 999813021696000.0,
+  "flops_select": 0.0,
+  "flops_total": 999813021696000.0,
+  "acc_count": 317.0473937988281,
+  "exact_match_count": 320,
+  "acc_frac": 0.003300789278000593,
+  "weighted_acc": 0.5164498090744019,
+  "mem_bits_lb": 0.0,
+  "bits_per_param": 0.0,
+  "capacity_limit_facts_2bit": 48026.08468423503,
+  "acc_by_rank_decile": [
+    0.03300514072179794,
+    1.5229300025926262e-14,
+    3.6536886797305934e-13,
+    1.9590478700793734e-15,
+    5.338744905007816e-16,
+    6.778027788844856e-17,
+    3.082618916343396e-16,
+    1.750607850955349e-13,
+    1.8464674505103834e-15,
+    6.543566009138344e-14
+  ],
+  "acc_by_exposure": [
+    {
+      "exposures": [
+        0,
+        1
+      ],
+      "n_facts": 0,
+      "acc": null
+    },
+    {
+      "exposures": [
+        1,
+        10
+      ],
+      "n_facts": 0,
+      "acc": null
+    },
+    {
+      "exposures": [
+        10,
+        100
+      ],
+      "n_facts": 85855,
+      "acc": 7.001208423770833e-14
+    },
+    {
+      "exposures": [
+        100,
+        1000
+      ],
+      "n_facts": 9178,
+      "acc": 5.969839548924938e-05
+    },
+    {
+      "exposures": [
+        1000,
+        null
+      ],
+      "n_facts": 1019,
+      "acc": 0.31059810519218445
+    }
+  ],
+  "n_params": 797696,
+  "capacity_facts_2bit": 48026.08468423503,
+  "steps_per_s": 32.11723549573624,
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 3080 Ti",
+  "torch": "2.15.0+cu132",
+  "config": {
+    "method": "soft_losshf",
+    "size": "s",
+    "n_facts": 96052,
+    "n_digits": 10,
+    "beta": 1.0,
+    "seed": 0,
+    "steps": 3000,
+    "batch_size": 4096,
+    "lr": 0.001,
+    "weight_decay": 0.1,
+    "warmup_frac": 0.025,
+    "min_lr_frac": 0.1,
+    "grad_clip": 1.0,
+    "alpha": 0.5,
+    "gamma": 2.0,
+    "lam": 1.0,
+    "w_min": 0.0,
+    "t_rel": 0.1,
+    "soft_flatten": true,
+    "eval_every": 500,
+    "compile": false,
+    "bf16": true,
+    "device": "cuda",
+    "out_dir": "/home/silas/Documents/Gen AI Final Project/ds5690-cram-less-final-project/results/profile/runs/zipf1_over_soft_losshf",
+    "save_model": false,
+    "quiet": false
+  }
+}
