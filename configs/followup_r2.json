@@ -1,0 +1,48 @@
+{
+  "name": "followup_r2",
+  "description": "Follow-up to the main grid: beta 1 at 2x capacity with steps scaled to keep about 1,000 exposures per fact (12000 steps at batch 4096). The main grid used 6,000 steps everywhere, which undertrains the 2x and 4x cells. Alphas come from the pilot (losshf 0.9, soft_losshf 0.8).",
+  "base": {
+    "size": "xs",
+    "n_digits": 10,
+    "steps": 12000,
+    "batch_size": 4096,
+    "lr": 0.003,
+    "eval_every": 1000,
+    "compile": true,
+    "save_model": true
+  },
+  "axes": {
+    "beta": [
+      1.0
+    ],
+    "capacity_ratio": [
+      2
+    ],
+    "seed": [
+      0
+    ]
+  },
+  "conditions": [
+    {
+      "key": "C1",
+      "label": "C1 standard",
+      "primary": true,
+      "method": "standard"
+    },
+    {
+      "key": "C2",
+      "label": "C2 LossHF (paper)",
+      "primary": true,
+      "method": "losshf",
+      "alpha": 0.9
+    },
+    {
+      "key": "C5",
+      "label": "C5 soft LossHF",
+      "primary": true,
+      "method": "soft_losshf",
+      "alpha": 0.8,
+      "w_min": 0.0
+    }
+  ]
+}
