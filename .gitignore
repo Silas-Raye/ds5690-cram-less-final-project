@@ -23,3 +23,6 @@ results/profile_smoke/
 .pytest_cache/
 *.egg-info/
 build/
+
+# Trained models that the demo uses (8.7 MB)
+!demo/models/**/*.pt
