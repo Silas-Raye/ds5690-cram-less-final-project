@@ -181,7 +181,7 @@ That budget gives each fact about 1,000 exposures at 1× capacity, but only 506
 at 2× and 253 at 4×. The follow-up scales steps with the number of facts.
 
 All grids ran on one NVIDIA RTX 3080 Ti (12 GB). The pilot, uniform, and main
-grids took 4 hours 23 minutes, and the seed-0 follow-up took 70 minutes.
+grids took 4 hours 23 minutes, and the follow-up took about 2 hours 20 minutes for both seeds.
 
 ### Differences from the paper
 
@@ -515,7 +515,7 @@ models, all at β = 1 with seed 0:
 - Linux with an NVIDIA GPU. The project used an RTX 3080 Ti (12 GB) with
   driver 595 and CUDA 13.2.
 - Python 3.10 or later. The project used Python 3.14.4 and PyTorch 2.15.0.
-- About 6.5 hours of GPU time for every grid, on hardware like the above.
+- About 6.7 hours of GPU time for every grid, on hardware like the above.
 
 ### Set up
 
