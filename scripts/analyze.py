@@ -80,13 +80,47 @@ def style_axes(ax, title: str, xlabel: str, ylabel: str) -> None:
 
 
 def legend(ax, **kw) -> None:
+    """Legend outside the plotting area (right side) so it never covers data."""
+    kw.setdefault("loc", "upper left")
+    kw.setdefault("bbox_to_anchor", (1.01, 1.0))
     leg = ax.legend(frameon=False, fontsize=9, labelcolor=TEXT, **kw)
     return leg
 
 
+UNDERTRAINED_EXPOSURES = 900
+
+
+def exposure_caption(df: pd.DataFrame) -> str | None:
+    """Caption naming capacity ratios whose facts get too few exposures to train fully.
+
+    Exposures per fact = steps x batch size / number of facts. Ratios below
+    UNDERTRAINED_EXPOSURES (about the 1,000 exposures that Allen-Zhu and Li
+    report for reaching capacity) are flagged.
+    """
+    cells = df.groupby("capacity_ratio").agg(steps=("steps", "max"), batch=("batch_size", "max"), n_facts=("n_facts", "max"))
+    cells["exposures"] = cells["steps"] * cells["batch"] / cells["n_facts"]
+    low = cells[cells["exposures"] < UNDERTRAINED_EXPOSURES]
+    if low.empty:
+        return None
+    steps = sorted(cells["steps"].unique())
+    steps_txt = f"{steps[0]:,} steps" if len(steps) == 1 else "the steps shown in summary.csv"
+    parts = [f"{e:,.0f} at {r:g}x" for r, e in cells["exposures"].items()]
+    per = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    low_names = [f"{r:g}x" for r in low.index]
+    names = low_names[0] if len(low_names) == 1 else ", ".join(low_names[:-1]) + " and " + low_names[-1]
+    noun = "point is" if len(low_names) == 1 else "points are"
+    return (f"Note: the {names} {noun} undertrained. Every run uses {steps_txt}, so each fact gets about {per.replace(' at ', ' exposures at ', 1)} "
+            f"(full training needs about 1,000). Steps-scaled reruns at beta 1 are in results/followup_r2 and results/followup_r4.")
+
+
+def add_caption(fig, text: str | None, y: float = -0.02) -> None:
+    if text:
+        fig.text(0.01, y, text, ha="left", va="top", fontsize=8.5, color=TEXT_2, wrap=True)
+
+
 def save(fig, path: Path) -> None:
     fig.tight_layout()
-    fig.savefig(path, dpi=200, facecolor="white")
+    fig.savefig(path, dpi=200, facecolor="white", bbox_inches="tight")
     plt.close(fig)
     print(f"  wrote {path.relative_to(REPO) if path.is_relative_to(REPO) else path}")
 
@@ -127,6 +161,7 @@ def runs_frame(runs: list[dict]) -> pd.DataFrame:
             "n_params": fin["n_params"],
             "capacity_facts_2bit": fin["capacity_facts_2bit"],
             "steps": cfg["steps"],
+            "batch_size": cfg["batch_size"],
         }
         row.update({m: fin.get(m) for m in METRICS})
         row["acc_over_capacity"] = fin["acc_count"] / fin["capacity_facts_2bit"]
@@ -192,7 +227,7 @@ def fig_weight_curves(out: Path) -> None:
     ax.set_ylim(-0.03, 1.15)
     style_axes(ax, "Each condition is a weight on a fact's current loss", "Per-fact loss ℓ (nats, summed over answer digits)", "Weight before normalization")
     ax.text(0.0, -0.22, "C4 (inverse frequency) is not shown: its weight depends on true fact frequency, not loss. τ = 12 nats for illustration.", transform=ax.transAxes, color=TEXT_2, fontsize=8)
-    legend(ax, loc="center right")
+    legend(ax)
     save(fig, out / "fig_weight_curves.png")
 
 
@@ -218,7 +253,7 @@ def direct_labels(ax, series: list[tuple[float, float, str]]) -> None:
         ax.annotate(text, (x, y), xytext=(6, 0), textcoords="offset points", va="center", fontsize=8.5, color=TEXT)
 
 
-def fig_acc_vs_ratio(agg: pd.DataFrame, out: Path) -> None:
+def fig_acc_vs_ratio(agg: pd.DataFrame, out: Path, caption: str | None = None) -> None:
     prim = agg[agg["primary"]]
     if prim["capacity_ratio"].nunique() < 2:
         return
@@ -226,7 +261,6 @@ def fig_acc_vs_ratio(agg: pd.DataFrame, out: Path) -> None:
         sub = prim[prim["beta"] == beta]
         fig, ax = plt.subplots(figsize=(9, 4.5))
         ratios = np.array(sorted(sub["capacity_ratio"].unique()), dtype=float)
-        ax.plot(ratios, ratios, color=TEXT_2, linestyle=":", linewidth=1, label="All facts correct")
         ax.axhline(1.0, color=TEXT_2, linestyle="--", linewidth=1, label="2 bits/param limit")
         ends = []
         top = 0.0
@@ -242,7 +276,8 @@ def fig_acc_vs_ratio(agg: pd.DataFrame, out: Path) -> None:
         ax.set_xticks(ratios, [f"{r:g}x" for r in ratios])
         ax.set_ylim(0, max(1.25, 1.1 * top))
         style_axes(ax, f"Accurate facts as data exceeds capacity (beta = {beta:g})", "Facts in training data, as a multiple of the 2 bits/param limit", "Accurate facts / limit")
-        legend(ax, loc="upper left", bbox_to_anchor=(1.01, 1.0))
+        legend(ax)
+        add_caption(fig, caption)
         save(fig, out / f"fig_acc_vs_ratio_beta{beta:g}.png")
 
 
@@ -273,7 +308,7 @@ def fig_exposure(runs: list[dict], out: Path) -> None:
         ax.set_xticks(x, [f"{n}\n({c:,} facts)" for n, c in zip(names, counts)])
         ax.set_ylim(0, 1.05)
         style_axes(ax, f"Which facts each condition learns (beta = {beta:g}, {ratio:g}x capacity)", "Expected times the fact appears in a standard run", "Share answered correctly")
-        legend(ax, loc="upper left")
+        legend(ax)
         save(fig, out / f"fig_exposure_beta{beta:g}_r{ratio:g}.png")
 
 
@@ -297,11 +332,11 @@ def fig_flops(runs: list[dict], out: Path) -> None:
             ax.plot(flops, acc, color=COLOR.get(fam, TEXT_2), linewidth=1.6, marker="o", markersize=4, label=label)
         ax.set_xscale("log")
         style_axes(ax, f"Accurate facts vs. training compute (beta = {beta:g}, {ratio:g}x capacity)", "Total FLOPs, including LossHF's extra selection passes", "Accurate facts")
-        legend(ax, loc="upper left")
+        legend(ax)
         save(fig, out / f"fig_flops_beta{beta:g}_r{ratio:g}.png")
 
 
-def fig_variants(agg: pd.DataFrame, out: Path) -> None:
+def fig_variants(agg: pd.DataFrame, out: Path, caption: str | None = None) -> None:
     if agg["capacity_ratio"].nunique() < 2 or agg["primary"].all():
         return
     for beta in sorted(agg["beta"].unique()):
@@ -326,8 +361,10 @@ def fig_variants(agg: pd.DataFrame, out: Path) -> None:
             ratios = sorted(sub["capacity_ratio"].unique())
             ax.set_xticks(ratios, [f"{r:g}x" for r in ratios])
             style_axes(ax, f"{fam} variants", "Facts / limit", "Accurate facts / limit")
-            legend(ax, loc="upper left")
+            legend(ax, loc="upper center", bbox_to_anchor=(0.5, -0.2))
         fig.suptitle(f"Variant sweeps (beta = {beta:g})", color=TEXT, fontsize=12, x=0.01, ha="left")
+        fig.tight_layout()
+        add_caption(fig, caption, y=-0.06)
         save(fig, out / f"fig_variants_beta{beta:g}.png")
 
 
@@ -340,17 +377,14 @@ def fig_alpha(agg: pd.DataFrame, out: Path) -> None:
         base = cell[cell["method"] == "standard"]
         if not base.empty:
             ax.axhline(base["acc_count_mean"].iloc[0], color=COLOR["C1"], linestyle="--", linewidth=1.2, label="C1 standard")
-        ends = []
         for method, fam_label in (("losshf", "C2 LossHF"), ("lossh", "C2 LossH"), ("soft_losshf", "C5 soft LossHF")):
             g = cell[cell["method"] == method].sort_values("alpha")
             if g.empty:
                 continue
             color = COLOR[FAMILY_OF_METHOD[method]]
             ax.plot(g["alpha"], g["acc_count_mean"], color=color, linewidth=1.6, marker="o", markersize=5, label=fam_label)
-            ends.append((g["alpha"].iloc[-1], g["acc_count_mean"].iloc[-1], fam_label))
         style_axes(ax, f"Selection ratio pilot (beta = {beta:g}, {ratio:g}x capacity)", "Selection ratio α (share of each batch kept)", "Accurate facts")
-        direct_labels(ax, ends)
-        legend(ax, loc="lower right")
+        legend(ax)
         save(fig, out / ("fig_alpha.png" if agg.groupby(["beta", "capacity_ratio"]).ngroups == 1 else f"fig_alpha_beta{beta:g}_r{ratio:g}.png"))
 
 
@@ -374,10 +408,11 @@ def main() -> None:
     write_markdown(agg, out / "summary.md")
 
     fig_weight_curves(out)
-    fig_acc_vs_ratio(agg, out)
+    caption = exposure_caption(df)
+    fig_acc_vs_ratio(agg, out, caption)
     fig_exposure(runs, out)
     fig_flops(runs, out)
-    fig_variants(agg, out)
+    fig_variants(agg, out, caption)
     fig_alpha(agg, out)
 
 
