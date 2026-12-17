@@ -532,10 +532,13 @@ Run `python -m cramless.train --help` to list every option.
 The demo has three tabs: a weight explorer, a probe that asks the trained
 models about frequent, middle, and rare facts, and the result figures.
 
-1. Copy models from one grid cell into the demo:
+1. Copy the trained models from three β = 1 cells into the demo. The labels
+   keep the main grid and the follow-up apart:
 
    ```bash
-   python scripts/export_demo.py runs/main --beta 1 --ratio 2 --seed 0
+   python scripts/export_demo.py runs/main --beta 1 --ratio 2 --label 6000steps
+   python scripts/export_demo.py runs/followup_r2 --beta 1 --ratio 2 --label 12000steps
+   python scripts/export_demo.py runs/followup_r4 --beta 1 --ratio 4 --label 24000steps
    ```
 
 2. Run it locally:

@@ -3,6 +3,7 @@
 
 Usage:
     python scripts/export_demo.py runs/main --beta 1 --ratio 2 --seed 0
+    python scripts/export_demo.py runs/followup_r2 --beta 1 --ratio 2 --label 12000steps
 
 Copies model.pt for each primary condition (C1-C5) in that cell to
 demo/models/beta<beta>_r<ratio>_seed<seed>/<key>.pt, plus phonebook.json so the
@@ -27,9 +28,10 @@ def main() -> None:
     parser.add_argument("--ratio", type=float, required=True)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path, default=REPO / "demo" / "models")
+    parser.add_argument("--label", default="", help="Suffix for the cell folder name, such as 12000steps, to keep cells from different grids apart.")
     args = parser.parse_args()
 
-    cell = f"beta{args.beta:g}_r{args.ratio:g}_seed{args.seed}"
+    cell = f"beta{args.beta:g}_r{args.ratio:g}_seed{args.seed}" + (f"_{args.label}" if args.label else "")
     dest = args.out / cell
     copied, spec = [], None
     for d in sorted(p for p in args.grid_dir.iterdir() if p.is_dir()):
