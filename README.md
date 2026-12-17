@@ -558,7 +558,7 @@ The repository has the following layout:
 | `demo/` | Gradio demo |
 | `tests/` | Fast CPU tests |
 | `docs/topic-selection.md` | Design rationale and rejected directions |
-| `docs/course/` | Course requirements for the project |
+| `docs/course/` | Where to find the course requirements |
 | `paper/` | Source paper details; `scripts/fetch_paper.sh` downloads the PDF |
 | `CONTRIBUTIONS.md` | Who did what, including generative AI assistance |
 
