@@ -102,7 +102,7 @@ def explore(beta, alpha, gamma, lam, w_min, t_rel):
     loss = b_nats * np.exp(-exposures / 50.0) + 0.05
     tau, w = weights(loss, probs, alpha, gamma, lam, w_min, t_rel)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.8))
     # Weight curves use the tau from the simulated batch. C4 is not a function
     # of loss, so it appears only in the right panel.
     grid = np.geomspace(0.01, b_nats * 1.15, 400)
@@ -121,7 +121,7 @@ def explore(beta, alpha, gamma, lam, w_min, t_rel):
     ax1.set_xscale("log")
     ax1.set_ylim(-0.03, 1.15)
     style(ax1, "Weight each condition gives a fact", "Per-fact loss (nats, log scale)", "Weight")
-    ax1.legend(frameon=False, fontsize=8, labelcolor=TEXT, loc="center right")
+    ax1.legend(frameon=False, fontsize=8, labelcolor=TEXT, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2)
 
     for key in ("C1", "C2", "C3", "C4", "C5"):
         share = probs * w[key]
@@ -130,7 +130,7 @@ def explore(beta, alpha, gamma, lam, w_min, t_rel):
     ax2.set_xscale("log")
     ax2.set_ylim(0, 1.02)
     style(ax2, "Where the training signal goes (illustrative simulation)", "Fact rank (1 = most frequent)", "Cumulative share of gradient weight")
-    ax2.legend(frameon=False, fontsize=8, labelcolor=TEXT, loc="lower right")
+    ax2.legend(frameon=False, fontsize=8, labelcolor=TEXT, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=3)
     fig.tight_layout()
 
     head_cut = (loss <= tau).mean()
@@ -246,7 +246,7 @@ with gr.Blocks(title="Cram less, or weigh less?") as demo:
         gr.Markdown("Move the sliders to see how each condition spreads its training signal across frequent and rare facts.")
         with gr.Row():
             beta = gr.Slider(0.0, 1.5, value=1.0, step=0.1, label="Power-law exponent β (skew of fact frequencies)")
-            alpha = gr.Slider(0.05, 1.0, value=0.5, step=0.05, label="Selection ratio α (C2, C5)")
+            alpha = gr.Slider(0.05, 1.0, value=0.9, step=0.05, label="Selection ratio α (C2, C5)")
             gamma = gr.Slider(0.5, 4.0, value=2.0, step=0.5, label="Focal γ (C3)")
         with gr.Row():
             lam = gr.Slider(0.0, 1.0, value=1.0, step=0.1, label="Inverse-frequency exponent λ (C4)")

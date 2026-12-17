@@ -59,6 +59,8 @@ Interactive demo for a DS 5690 (Vanderbilt) final project that tests loss
 reweighting against the loss-based data pruning of Ye, Feldman, and Talwar
 (2026), *Cram Less to Fit More: Training Data Pruning Improves Memorization of
 Facts*.
+
+Code, results, and the full report: https://github.com/Silas-Raye/ds5690-cram-less-final-project
 EOF
 
 du -sh "${out}"
