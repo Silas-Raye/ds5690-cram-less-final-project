@@ -198,8 +198,8 @@ following ways:
 
 ## Constraints
 
-- **Hardware:** one NVIDIA RTX 3080 Ti (12 GB), a 6-core AMD CPU, and 32 GB of
-  RAM. This sets the model sizes (about 0.4M to 10M parameters) and the grid.
+- **Hardware:** one NVIDIA RTX 3080 Ti (12 GB), an AMD Ryzen 5 5600GT CPU (6
+  cores, 12 threads), and 32 GB of RAM. This sets the model sizes (about 0.4M to 10M parameters) and the grid.
 - **Deadline:** the repository and video are due 48 hours after the design was
   approved, so the main grid must finish overnight on the first night.
 - **Order of work:** a short profiling batch measures speed first, then a pilot

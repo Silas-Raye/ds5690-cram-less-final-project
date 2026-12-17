@@ -6,14 +6,14 @@ Accurate fact count is the expected number of facts answered exactly under stoch
 
 | Condition | 4x capacity |
 | --- | --- |
-| C1 standard | 7,964 (33%) |
-| C2 LossHF (paper) | 4,716 (19%) |
-| C5 soft LossHF | 9,880 (41%) |
+| C1 standard | 7,850 ± 161 (32%) |
+| C2 LossHF (paper) | 4,678 ± 53 (19%) |
+| C5 soft LossHF | 9,878 ± 3 (41%) |
 
 ## Compute and effective batch
 
 | Condition | beta | Ratio | Total FLOPs | Wall s | Effective batch share |
 | --- | --- | --- | --- | --- | --- |
-| C1 standard | 1 | 4 | 4.05e+15 | 329 | 1.00 |
-| C2 LossHF (paper) | 1 | 4 | 2.66e+16 | 1,630 | 1.00 |
-| C5 soft LossHF | 1 | 4 | 4.05e+15 | 330 | 0.06 |
+| C1 standard | 1 | 4 | 4.05e+15 | 326 | 1.00 |
+| C2 LossHF (paper) | 1 | 4 | 2.63e+16 | 1,604 | 1.00 |
+| C5 soft LossHF | 1 | 4 | 4.05e+15 | 326 | 0.06 |
