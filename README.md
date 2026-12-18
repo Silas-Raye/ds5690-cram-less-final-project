@@ -2,7 +2,9 @@
 
 **DS 5690 (Generative AI), Vanderbilt University, Fall 2026 · Silas Raye (solo project)**
 
-- **Video:** _link to be added after recording_
+- **Video:** <https://www.youtube.com/watch?v=CYPptjJ3kvY> (slides in
+  [`docs/presentation.pptx`](docs/presentation.pptx), script in
+  [`docs/video-script.md`](docs/video-script.md))
 - **Demo:** runs on your own computer, with the trained models included. See
   [Run the demo](#7-run-the-demo).
 
@@ -613,6 +615,8 @@ The repository has the following layout:
 | `demo/` | Gradio demo app and its trained models |
 | `tests/` | Fast CPU tests |
 | `docs/topic-selection.md` | Design rationale and rejected directions |
+| `docs/presentation.pptx` | Slides for the recorded presentation, with the script as speaker notes |
+| `docs/video-script.md` | Script for the recorded presentation |
 | `docs/course/` | Course requirements for the project |
 | `paper/` | Source paper details; `scripts/fetch_paper.sh` downloads the PDF |
 | `CONTRIBUTIONS.md` | Who did what, including generative AI assistance |

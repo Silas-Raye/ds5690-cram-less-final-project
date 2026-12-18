@@ -1,240 +1,229 @@
 # Video script: Cram Less to Fit More
 
-A script for the 10 to 15 minute recorded presentation. Spoken text is plain
-paragraphs. Lines in brackets are cues for slides, the demo, and timing, and
-aren't read aloud. At about 140 words per minute, the spoken text runs about
-13 minutes.
+The script for the recorded presentation, written for a general audience. It
+explains the five training conditions as five ways to study flashcards.
 
-Before recording, start the demo with `python demo/app.py` and open
-<http://127.0.0.1:7860> in a browser tab.
+- **Recording:** <https://www.youtube.com/watch?v=CYPptjJ3kvY>
+- **Slides:** [`presentation.pptx`](presentation.pptx). Each slide's speaker
+  notes hold its part of this script.
+
+Spoken text is plain paragraphs. Lines in brackets are cues for slides and the
+demo, and aren't read aloud. At about 140 words per minute, the spoken text
+runs about 12 minutes. To present the demo live, start it with
+`python demo/app.py` and open <http://127.0.0.1:7860> in a browser tab.
 
 ## 1. Purpose (0:00 to 2:30)
 
-[Slide: title. "Cram Less to Fit More: does reweighting match pruning?"
-DS 5690, Silas Raye.]
+[Slide: cover page.]
 
-Hi, I'm Silas Raye, and this is my final project for DS 5690. It's about how
-language models memorize facts, and whether you can get more facts into a
-model by changing which data it trains on.
+Hi, I'm Silas Raye, and this is my final project for DS 5690. It's about
+cramming: what happens when you ask a language model to memorize more facts
+than it has room for. Studying for an exam turns out to be a good way to think
+about it, so I've set this presentation up like an exam.
 
-[Slide: capacity. "About 2 bits per parameter."]
+[Slide: Question 1, how much can a model memorize?]
 
-A model can only store so much. Allen-Zhu and Li measured the limit at about
-2 bits of information per parameter for facts the model sees around a thousand
-times. So each model has a fixed budget for facts.
+A language model stores what it learns in its parameters, the numbers inside
+it that training adjusts. Researchers have measured how much those numbers can
+hold: about 2 bits of information per parameter, if the model sees each fact
+around a thousand times. You can think of it as a notebook with a fixed number
+of pages.
 
-The paper I built on is "Cram Less to Fit More," by Ye, Feldman, and Talwar,
-from 2026. Their observation is that models fall well short of that limit when
-the training data holds more facts than the model can fit. Real text makes this
-worse, because fact frequencies follow a power law. A few facts show up
-constantly, and most show up rarely. The model keeps spending capacity on facts
-it already knows and never finishes learning the rest.
+Real data isn't spread evenly. A few facts show up constantly, like the topics
+a teacher repeats in every class, and most facts show up only a handful of
+times. This pattern is called a power law. A model trained the normal way
+keeps rereading the facts it already knows, and it runs out of room before it
+learns the rarer ones.
 
-[Slide: LossHF in three steps.]
+[Slide: Question 2, the paper's trick.]
 
-Their fix is a data selection rule called LossHF. For every batch, it computes
-each fact's current loss and takes a threshold, tau, at the alpha percentile of
-those losses. Any fact above tau is dropped, because it's too hard right now.
-A fact below tau is kept with probability equal to its loss divided by tau, so
-facts the model has already nailed mostly get skipped too. It keeps drawing
-candidates until it has a full batch. On Wikipedia facts, a 110 million
-parameter GPT-2 trained this way memorized 1.3 times as many facts, as many as
-a 1.3 billion parameter model trained on all the data.
+My project builds on a 2026 paper called "Cram Less to Fit More," by Ye,
+Feldman, and Talwar. Their fix is a rule called LossHF, which decides which
+facts the model studies at each step. It works like sorting flashcards into
+three piles. Cards the model already knows mostly get skipped. Cards that are
+far too hard right now get skipped too. The model spends its time on the cards
+it's close to getting right. To sort them, the rule checks how wrong the model
+currently is on each card. That measure is called the loss.
 
-[Slide: research question. "Deletion or direction?"]
+On real Wikipedia facts, this rule let a small GPT-2 model memorize 1.3 times
+as many facts, as many as a model more than ten times its size trained the
+normal way.
 
-My instructor approved this paper on the condition that I run new experiments
-rather than repeat theirs. LossHF throws data away, and I wanted to know
-whether the deletion is what helps, or the direction of the weighting, toward
-facts that are easy but not yet learned. If direction is what matters, a rule
-that keeps every fact and just reweights the loss with the same shape should
-work as well.
+[Slide: Question 3, why does it work?]
 
-The popular reweighting rules point the other way. Focal
-loss and inverse frequency weighting both push weight toward hard or rare
-examples. Under the direction explanation, those should do worse than
-plain training.
+My instructor asked me to run new experiments rather than repeat the paper's,
+so I asked why LossHF works. There are two possible answers. One is that
+skipping cards is what helps, which means deleting data from training. The
+other is that it's about where the model focuses: on the cards it's close to
+learning, and away from the ones it can't learn yet. If focus is what matters,
+you shouldn't need to throw any cards away. You could keep every card and
+change how much attention each one gets.
 
-## 2. Methods (2:30 to 5:00)
+## 2. Methods (2:30 to 5:30)
 
-[Slide: a phonebook fact. "a b c d e f | 0 1 2 3 4 5 6 7 8 9"]
+[Slide: the test, phonebook flashcards.]
 
-To measure memorization exactly, I used synthetic data, the same way the paper
-does. Each fact is a phonebook entry: a random six-letter name, then a random
-ten-digit number. Every fact holds exactly 33.2 bits, so I know precisely how
-much information the model is being asked to store. During training, facts are
-drawn from a power law with exponent beta. Beta of 1 is a strong skew, close
-to word frequencies in real text, and beta of 0.5 is milder.
+To grade memorization exactly, I used made-up phonebook entries, the same way
+the paper does. Each card has a random six-letter name on the front and a
+random ten-digit phone number on the back. The numbers are random, so the
+model can't work them out. It either memorized the number or it didn't.
 
-The model is a small GPT: two layers, width 128, about 403,000 parameters. At
-2 bits per parameter, it can hold about 24,000 of these facts. I call that 1×
-capacity. Then I train on 1×, 2×, and 4× that many facts.
+The student is a tiny language model with about 400,000 parameters. By the
+2-bit rule, it has room for about 24,000 of these cards. I gave it exactly
+that many, then two times and four times that many, so that it had to cram.
+Some cards came up far more often than others, following the power law.
 
-[Slide: the five conditions table.]
+[Slide: five study methods.]
 
-I compared five training conditions. C1 is standard training, where every fact
-counts the same. C2 is the paper's LossHF, which I reimplemented from their
-Algorithm 1. C3 is focal loss and C4 is inverse frequency weighting, the two
-rules that push toward hard and rare facts. C5 is the new one: soft LossHF.
-It gives each fact a weight with the same shape as LossHF's keep probability,
-but it never drops anything. Every fact stays in the batch with some weight.
+Then I compared five study methods.
 
-[Slide: weight curves figure, results/main/fig_weight_curves.png.]
+Method one is standard training: study the cards as they come up, all with
+equal effort.
 
-This plot shows the weight each condition gives a fact as a function of its
-loss. You can see C5 tracking LossHF's shape, with a smooth cutoff at tau
-instead of a hard one.
+Method two is the paper's LossHF: skip what you know and what's too hard, and
+study what you're close to.
 
-[Slide: compute plan. "39 hours planned, about 6.7 hours run."]
+Method three is focal loss. It's a popular rule from computer vision that
+gives the most weight to the examples the model gets most wrong. As a study
+habit, that's drilling your hardest cards.
 
-Everything ran on one RTX 3080 Ti. Before running the main experiments, I
-profiled the code, and it showed the original plan would take about 39 hours.
-A big part of that was LossHF at alpha of 0.5. At beta of 1, once the model
-learns the frequent facts, they fill most of each batch, so tau drops to a
-loss the model has already reached, and the rule rejects almost everything.
-It ran nearly 17 times slower. I ran a small pilot to choose alpha instead,
-and it picked 0.9 for LossHF and 0.8 for soft LossHF. With the settings from
-profiling, the full set of experiments took about 6.7 hours of GPU time.
+Method four is inverse frequency weighting. It weights each card by how rarely
+it comes up, so the rare cards get the most attention. People use it to keep a
+model from ignoring rare categories. As a study habit, that's spending the
+most time on material that will hardly ever be on the test.
 
-## 3. Evaluation (5:00 to 6:00)
+Method five is my own: soft LossHF. It has the same preferences as LossHF, but
+it keeps every card in the pile. Instead of skipping a card, it gives that card
+very little attention.
 
-[Slide: metrics.]
+If focus is what matters, methods three and four should do worse than
+standard training, because they focus on the hardest and rarest cards. Method
+five should do about as well as LossHF.
 
-After training, I score every fact in the phonebook, not a sample. The main
-metric is accurate facts, which comes from the paper: the expected number of
-facts the model answers exactly, summed over all facts. I also track which
-facts each model learns, grouped by how often they appeared in training, and
-how many FLOPs each condition used. That last one matters because LossHF does
-extra forward passes to choose its batches.
+## 3. Evaluation (5:30 to 6:15)
 
-To keep it fair, every condition in a comparison uses the same model, the same
-facts, the same number of steps, and the same batch size. The main
-experiments ran with two seeds, and I also compare at equal compute.
+After training, I quiz the model on every card and count how many phone
+numbers it gets exactly right. I also measure how much computing each method
+used, because LossHF does extra work to sort its cards. Every method got the
+same model, the same cards, and the same number of study sessions. I ran the
+main experiments twice, with different random starting points, and everything
+ran on one graphics card in under 7 hours.
 
-## 4. Results (6:00 to 9:30)
+## 4. Results (6:15 to 9:00)
 
-[Slide: accurate facts by capacity, results/main/fig_acc_vs_ratio_beta1.png.]
+[Slide: report card, when the cards just fit.]
 
-Here are the main results at beta of 1. At 1× capacity, LossHF memorized about
-12,700 facts, against about 6,500 for standard training. That's 1.96 times as
-many, and the two seeds differed by only 10 facts, so the paper's effect
-reproduces at this small scale.
+Here's the report card for the case where the cards just fit. LossHF
+memorized about 12,700 cards. Standard training memorized about 6,500, so
+LossHF got almost twice as many, and the two runs agreed to within 10 cards.
 
-Focal loss did worse than standard training everywhere. Inverse frequency
-weighting memorized essentially zero facts in every cell. That fits the
-direction story: pushing weight toward hard facts makes the model spread its
-capacity over facts it can't finish learning.
+Drilling the hardest cards did worse than standard training, at about 4,700.
+Focusing on the rarest cards memorized none at all, because the model spread
+its attention over cards it could never finish. That's what the focus
+explanation predicts. Soft LossHF memorized only about 3,700, so keeping every
+card didn't match LossHF.
 
-Looking at these results, I found a problem: every run got 6,000
-steps. At 1× capacity that's about a thousand exposures per fact, but at 2×
-it's only about 500, and at 4× about 250. Those columns were undertrained, so
-I ran a follow-up that scaled the steps, 12,000 at 2× and 24,000 at 4×, for
-standard training, LossHF, and soft LossHF.
+[Slide: bigger piles, more study sessions.]
 
-[Slide: follow-up table.]
+I also noticed that the bigger piles didn't get enough study sessions. With
+twice as many cards and the same number of sessions, each card came up only
+half as often. So I reran the 2× and 4× piles with more sessions.
 
-With full training at 2× capacity, LossHF memorized about 15,300 facts
-against about 7,300 for standard training, or 2.1 times as many. At 4×, the
-picture flips. LossHF dropped below standard training, and soft LossHF came
-out ahead, at about 9,900 facts against 7,850.
+With twice as many cards as fit, LossHF memorized about 15,300 against 7,300
+for standard training, more than twice as many. With four times as many, the
+result reversed. LossHF fell behind standard training, and soft LossHF came
+out on top, with about 9,900 against 7,850.
 
-[Slide: which facts each condition learns,
-results/main/fig_exposure_beta1_r2.png.]
+[Slide: which cards does LossHF learn?]
 
-This figure shows where LossHF's extra facts come from, in the 6,000-step run
-at 2× capacity. It gives up a little on the most frequent facts. It gets 86% of the facts seen more than a thousand
-times, against 95% for standard training. In exchange, it learns 32% of the
-facts in the middle, against 18%. Almost nothing seen fewer than 100 times gets
-learned by any condition.
+LossHF's extra cards come from the middle of the pile. It gets a little worse
+on the most common cards, 86% against 95% for standard training. In exchange,
+it learns far more of the middle cards, the ones seen a hundred to a thousand
+times: 32% against 18%. The rare cards stay mostly unlearned, whatever the
+method.
 
-[Slide: compute figure, results/followup_r2/fig_flops_beta1_r2.png.]
+[Slide: sorting the cards costs time.]
 
-LossHF draws extra candidates for every fact it keeps, so at 2× capacity it
-used 13 times the FLOPs of standard training. If you stop
-LossHF at the compute standard training used, it has memorized only about
-1,700 facts. Across the cells I tested, standard training memorizes 3 to 6
-times as many facts as LossHF at equal compute.
+LossHF's sorting costs extra computing. To pick each card it studies, it has to
+quiz itself on many candidates first. With twice as many cards as fit, that
+took 13 times the computing of standard training. With the same computing
+budget, standard training wins by a lot: about 7,300 cards against 1,700 for
+LossHF.
 
-## 5. Demo (9:30 to 11:00)
+## 5. Demo (9:00 to 10:30)
 
 [Demo: switch to the browser, tab "1. Weight explorer".]
 
-This is the demo app. The first tab shows how each condition spreads its
-training signal, using a simulated loss for each fact. With alpha at 0.9, tau
-is about 22 nats, and about 38% of the facts fall below it.
+This is the demo. The first tab shows how each method spreads its attention
+across common and rare cards. This slider is LossHF's alpha setting, which
+decides how much of the pile counts as not too hard. At 0.9, about 38% of the
+cards are worth studying.
 
 [Demo: drag the alpha slider to 0.5.]
 
-If I drop alpha to 0.5, tau falls to about 1.6, and only 1% of the facts are
-below it. That's the stall I saw in profiling, where the rule ends up training
-only on facts the model already knows.
+At 0.5, only 1% are left. The model ends up studying only cards it already
+knows, which is why LossHF stalled at that setting in my early tests.
 
 [Demo: tab "2. Ask the models". Choose cell "beta1_r2_seed0_12000steps",
 bucket "Middle", Random pick 3, then click Ask.]
 
-The second tab asks the trained models real questions. This is the 2×
-capacity cell with full training. I'll pick a fact from the middle of the
-distribution. This one appeared about 300 times in training. LossHF gets the
-number exactly right, and standard training and soft LossHF both get it
-wrong. The dots mark the wrong digits.
+The second tab quizzes the trained models. This is the pile with twice as many
+cards as fit. I'll pick a card from the middle, one that came up about 300
+times in training. LossHF gets the phone number exactly right, and the other
+two methods get it wrong. The dots mark the wrong digits.
 
 [Demo: switch the bucket to "Head", click Ask, then "Tail", click Ask.]
 
-Every model gets this frequent fact right, and every model gets this rare one
-wrong, so the conditions differ on the facts in the middle.
+Every method gets this common card right, and every method gets this rare one
+wrong, so the methods differ on the cards in the middle.
 
-[Demo: tab "3. Results". Scroll through the figures, then show the
-"Look at one experiment cell" menu.]
+[Demo: tab "3. Results". Scroll through the figures.]
 
-The third tab has every figure from the project, with captions, and a menu to
-look at any single experiment cell.
+The last tab has all the result charts.
 
-## 6. Discussion (11:00 to 12:45)
+## 6. Discussion (10:30 to 12:00)
 
-[Slide: "Why soft LossHF falls short."]
+[Slide: why didn't method five work?]
 
-On deletion versus direction, the results support direction for half of the
-question. Rules that push weight toward hard facts hurt, as the direction
-explanation predicts. But soft LossHF has the same direction as LossHF and
-still falls well short of it at 1× and 2×.
+On skipping versus focus, the answer is partly focus. The methods that drill
+the hardest or rarest cards hurt, as the focus explanation predicts. But soft
+LossHF has the same focus as LossHF, and it still fell well short when the
+cards fit and when there were twice as many.
 
-I think the reason is effective batch size. LossHF fills every batch with
-4,096 facts it has chosen. Soft LossHF keeps the natural batch, so most facts
-get weights near zero, and only about 8% of each batch, around 330 facts,
-actually drives the update. Per step, soft LossHF trains on about 12 times
-fewer effective samples, so my experiment can't cleanly separate deletion
-from direction. A fair test would give soft LossHF a batch about 12
-times larger, which would cost about as much compute as LossHF.
+The likely reason is the size of the stack. LossHF throws out cards and keeps
+refilling the stack until it has 4,096 cards worth studying. Soft LossHF keeps
+the original stack of 4,096, but gives most of those cards almost no
+attention. Only about 330 cards in each stack really count, so each session,
+it studies about 12 times less. That means my test can't fully separate
+skipping from focus. A fairer test would give soft LossHF a much bigger stack.
 
-Why LossHF loses at 4× is less clear. My guess is the same mechanism as the
-alpha stall. With 97,000 facts and a strong power law, the learned frequent
-facts fill more of each batch, so tau sits lower. Alpha was tuned at 2×, and a
-lower alpha might work better at 4×. I haven't tested that.
+Why LossHF fell behind with four times the cards is less clear. My guess is
+that the common cards it already knows crowd the stack, and that the alpha
+setting I picked for the 2× pile doesn't suit the 4× pile. I haven't tested
+that.
 
-[Slide: limitations.]
+[Slide: the fine print.]
 
-I used one model size, 403,000 parameters, where
-the paper went from 42 million to 1.4 billion. I ran two seeds, and one cell at
-beta 0.5 swung from about 13,100 facts with one seed to about 3,550 with the
-other. Alpha was tuned in one cell and used everywhere. And no condition
-reached the capacity limit. The best run got to about 64% of the 2 bits per
-parameter reference.
+My model is tiny, with 400,000 parameters, while the paper went up to 1.4
+billion. I ran each test twice, and in one setting with a milder power law,
+the two runs disagreed a lot. I tuned the settings in one place and used them
+everywhere. And no method filled the notebook: the best run reached about 64%
+of the 2-bit limit.
 
-## 7. Conclusions (12:45 to 13:30)
+## 7. Conclusions (12:00 to 12:45)
 
-[Slide: conclusions.]
+[Slide: answer key.]
 
-To sum up: loss-based pruning memorizes about twice as many facts as standard
-training on power-law data above capacity, and that reproduces at small scale.
-Reweighting toward hard or rare facts makes things worse. A soft version of
-the paper's rule that keeps every fact doesn't reproduce the gain, most likely
-because it trains on far fewer effective samples per step. At equal compute,
-standard training still wins in every cell I compared.
+Here's the answer key. Skipping cards the paper's way memorizes about twice as
+many facts when there's too much to learn. Drilling the hardest or rarest
+cards makes things worse. Keeping every card with the same preferences didn't
+match LossHF, most likely because it ends up studying far fewer cards per
+session. And with the same computing budget, standard training still wins.
 
-The next experiment I'd run is soft LossHF with a batch large enough to match
-LossHF's effective batch, which would answer the deletion question directly.
+The next experiment I'd run gives soft LossHF a stack big enough to match
+LossHF's, which would show whether skipping matters.
 
-[Slide: links to the GitHub repository and the demo instructions.]
+[Slide: extra credit.]
 
-The code, every result, and instructions for running the demo are in the
-GitHub repository on this slide. Thanks for watching.
+The code, the results, and the demo are all in the GitHub repository on this
+slide. Thanks for watching.
