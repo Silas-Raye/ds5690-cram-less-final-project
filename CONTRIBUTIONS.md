@@ -8,11 +8,11 @@ responsible for its results.
 | Area | Owner | Notes |
 | --- | --- | --- |
 | Topic selection and experiment design | Silas Raye | See `docs/topic-selection.md`. |
-| Data generation | Silas Raye | |
-| Training and evaluation code | Silas Raye | |
-| Running experiments (local GPU) | Silas Raye | |
-| Analysis, figures, and write-up | Silas Raye | |
-| Interactive demonstration | Silas Raye | |
+| Data generation | Silas Raye | Synthetic phonebook facts in `src/cramless/data.py`. |
+| Training and evaluation code | Silas Raye | Code in `src/cramless/`, with tests in `tests/`. |
+| Running experiments (local GPU) | Silas Raye | All grids ran on one RTX 3080 Ti. |
+| Analysis, figures, and write-up | Silas Raye | Results in `results/`; report in `README.md`. |
+| Interactive demonstration | Silas Raye | Gradio app in `demo/`. |
 | Recorded presentation | Silas Raye | [Video](https://www.youtube.com/watch?v=CYPptjJ3kvY); slides in `docs/presentation.pptx`. |
 
 ## Generative AI assistance
